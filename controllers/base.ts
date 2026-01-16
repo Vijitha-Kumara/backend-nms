@@ -6,7 +6,7 @@ abstract class BaseCtrl {
   getAll = async (req, res) => {
     try {
       const docs = await this.model.find({});
-      const total = this.count(req, res);
+      const total = await this.count();
       return res.status(200).json({ items: docs, total: total });
     } catch (err) {
       return res.status(400).json({ error: err.message });
@@ -15,8 +15,7 @@ abstract class BaseCtrl {
 
   getAllByFilter = async (req, res) => {
     try {
-      const docs = await this.model.find(req.body.param, req.body.fetch);
-      console.log(docs);
+      const docs = await this.model.find(req.body.param, req.body.fetch);   
       return res.status(200).json(docs);
     } catch (err) {
       return res.status(400).json({ error: err.message });
@@ -24,13 +23,9 @@ abstract class BaseCtrl {
   };
 
   // Count all
-  count = async (req, res) => {
-    try {
-      const count = await this.model.countDocuments();
-      return res.status(200).json(count);
-    } catch (err) {
-      return res.status(400).json({ error: err.message });
-    }
+  count = async () => {
+    const count = await this.model.countDocuments();
+    return count;
   };
 
   // Insert
