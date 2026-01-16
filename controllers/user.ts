@@ -1,0 +1,138 @@
+import Users from '../models/user';
+import BaseCtrl from './base';
+import * as bcrypt from 'bcryptjs';
+import * as jwt from 'jsonwebtoken';
+import { v4 as uuidv4 } from 'uuid';
+
+const userId = uuidv4();
+
+export default class UsersCtrl extends BaseCtrl {
+  model = Users;
+
+  login = async (req, res) => {
+    try {
+      const { email, password } = req.body;
+      if (!email || !password) {
+        return res.status(400).json({ message: 'Email and password are required' });
+      }
+
+      const user = await this.model
+        .findOne({ email })
+        .select('+password');
+
+      if (!user) {
+        return res.status(401).json({ message: 'Invalid email or password' });
+      }
+
+      const isMatch = await bcrypt.compare(password, user.password);
+      if (!isMatch) {
+        return res.status(401).json({ message: 'Invalid email or password' });
+      }
+
+      if (user.status !== 'active') {
+        return res.status(403).json({ message: 'User account is inactive' });
+      }
+
+      const accessToken = jwt.sign(
+        {
+          userId: user._id,
+          role: user.role,
+        },
+        process.env.JWT_SECRET || 'secret_key',
+        { expiresIn: '1d' }
+      );
+
+      return res.status(200).json({
+        message: 'Login successful',
+        accessToken,
+        user: {
+          id: user._id,
+          fullName: user.fullName,
+          email: user.email,
+          role: user.role,
+        },
+      });
+    } catch (err) {
+      return res.status(500).json({ error: err.message });
+    }
+  };
+
+  getAll = async (req, res) => {
+    try {
+      const obj = req.body;
+      const column = obj.sorting.column;
+      const order = obj.sorting.direction === 'asc' ? 1 : -1;
+      const pageSize = obj.paginator.pageSize;
+      const skip = (obj.paginator.page - 1) * pageSize;
+      let docs;
+      let total;
+      if (obj.searchTerm) {
+        let query =
+          {
+            $and: [
+              {
+                $or: [
+                  { projectName: new RegExp(obj.searchTerm, 'i') },
+                  { customerName: new RegExp(obj.searchTerm, 'i') },
+                  { attention: new RegExp(obj.searchTerm, 'i') },
+                ],
+              },
+              obj.filter,
+            ],
+          };
+        docs = await this.model.find(query).sort({ [column]: order }).limit(pageSize).skip(skip);
+        total = await this.model.find(query).countDocuments();
+      } else {
+        docs = await this.model.find(obj.filter).sort({ [column]: order }).limit(pageSize).skip(skip);
+        total = await this.model.find(obj.filter).countDocuments();
+      }
+      return res.status(200).json({ items: docs, total: total });
+    } catch (err) {
+      return res.status(400).json({ error: err.message });
+    }
+  };
+
+  createUser = async (req, res) => {
+    try {
+      const { userId, fullName, phoneNumber, email, password } = req.body;
+
+      if (!fullName || !email || !password || !userId || !phoneNumber) {
+        return res.status(400).json({
+          message: 'Full name, email and password are required',
+        });
+      }
+
+      const existingUser = await this.model.findOne({ email });
+      if (existingUser) {
+        return res.status(409).json({
+          message: 'User already exists',
+        });
+      }
+
+      const hashedPassword = await bcrypt.hash(password, 10);
+
+      // 4️⃣ Create user
+      const user = new this.model({
+        userId,
+        fullName,
+        phoneNumber,
+        email,
+        password: hashedPassword, // ✅ hashed
+        role: 'user',
+        status: 'active',
+      });
+
+      await user.save();
+      return res.status(201).json({
+        message: 'User created successfully',
+        user: {
+          fullName: user.fullName,
+          email: user.email,
+          role: user.role,
+        },
+      });
+    } catch (err) {
+      return res.status(500).json({ error: err.message });
+    }
+  };
+}
