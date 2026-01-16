@@ -6,7 +6,7 @@ const accessTypeSchema = new mongoose.Schema(
     accessName: String,
     accessDes: String,
     isEdit: String,
-    org: String,
+    createdBy: String,
     orgDate: String,
     orgTime: String,
   },
