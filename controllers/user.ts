@@ -102,7 +102,7 @@ export default class UsersCtrl extends BaseCtrl {
 
   createUser = async (req, res) => {
     try {
-      const { userId, fullName, phoneNumber, email, password } = req.body;
+      const { userId, fullName, phoneNumber, email, password,ip,location,notification,createdBy } = req.body;
 
       if (!fullName || !email || !password || !userId || !phoneNumber) {
         return res.status(400).json({
@@ -126,6 +126,10 @@ export default class UsersCtrl extends BaseCtrl {
         phoneNumber,
         email,
         password: hashedPassword,
+        ip,
+        location,
+        notification,
+        createdBy,
         role: 'user',
         status: 'active',
       });

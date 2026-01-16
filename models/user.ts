@@ -3,11 +3,16 @@ import * as mongoose from 'mongoose'
 const userSchema = new mongoose.Schema(
   {
     userId: String,
-    
     fullName: String,
     email: String,
     phoneNumber: String,
     password: String,
+    sex: String,
+    department: String,
+    ip: String,
+    location: String,
+    notification: String,
+    createdBy: String,
     role: {
       type: String,
       enum: ['admin', 'user'],
