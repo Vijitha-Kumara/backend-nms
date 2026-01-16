@@ -117,7 +117,7 @@ export default class UsersCtrl extends BaseCtrl {
         fullName,
         phoneNumber,
         email,
-        password: hashedPassword, // ✅ hashed
+        password: hashedPassword,
         role: 'user',
         status: 'active',
       });
