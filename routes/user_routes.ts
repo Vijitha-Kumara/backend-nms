@@ -1,9 +1,17 @@
 import { Application, Request, Response } from 'express';
 import UsersCtrl from '../controllers/user';
 import DepartmentsCtrl from '../controllers/department'
+import AccessTypesCtrl from '../controllers/access_type'
+import ServersCtrl from '../controllers/server'
+import StaticRulesCtrl from '../controllers/static_rules'
+import AccessRequestsCtrl from '../controllers/access_request'
 export class TestRoutes {
     private user_controller: UsersCtrl = new UsersCtrl();
     private department_controller: DepartmentsCtrl = new DepartmentsCtrl()
+    private access_type_controller: AccessTypesCtrl = new AccessTypesCtrl()
+    private server_controller: ServersCtrl = new ServersCtrl()
+    private static_rules_controller: StaticRulesCtrl = new StaticRulesCtrl()
+    private access_request_controller: AccessRequestsCtrl = new AccessRequestsCtrl()
 
     public route(app: Application) {
         app.post('/user', (req: Request, res: Response) => {
@@ -41,6 +49,86 @@ export class TestRoutes {
 
         app.get('/getAllDepartment', (req: Request, res: Response) => {
             this.department_controller.getAll(req, res)
+        })
+
+        app.post('/accessType', (req: Request, res: Response) => {
+            this.access_type_controller.insert(req, res)
+        })
+
+        app.get('/accessType/:id', (req: Request, res: Response) => {
+            this.access_type_controller.get(req, res)
+        })
+
+        app.put('/accessType/:id', (req: Request, res: Response) => {
+            this.access_type_controller.updatefromParam(req, res)
+        })
+
+        app.delete('/accessType/:id', (req: Request, res: Response) => {
+            this.access_type_controller.delete(req, res)
+        })
+
+        app.get('/getAllAccessType', (req: Request, res: Response) => {
+            this.access_type_controller.getAll(req, res)
+        })
+
+        app.post('/server', (req: Request, res: Response) => {
+            this.server_controller.insert(req, res)
+        })
+
+        app.get('/server/:id', (req: Request, res: Response) => {
+            this.server_controller.get(req, res)
+        })
+
+        app.put('/server/:id', (req: Request, res: Response) => {
+            this.server_controller.updatefromParam(req, res)
+        })
+
+        app.delete('/server/:id', (req: Request, res: Response) => {
+            this.server_controller.delete(req, res)
+        })
+
+        app.get('/getAllServer', (req: Request, res: Response) => {
+            this.server_controller.getAll(req, res)
+        })
+
+        app.post('/staticRules', (req: Request, res: Response) => {
+            this.static_rules_controller.insert(req, res)
+        })
+
+        app.get('/staticRules/:id', (req: Request, res: Response) => {
+            this.static_rules_controller.get(req, res)
+        })
+
+        app.put('/staticRules/:id', (req: Request, res: Response) => {
+            this.static_rules_controller.updatefromParam(req, res)
+        })
+
+        app.delete('/staticRules/:id', (req: Request, res: Response) => {
+            this.static_rules_controller.delete(req, res)
+        })
+
+        app.get('/getAllStaticRules', (req: Request, res: Response) => {
+            this.static_rules_controller.getAll(req, res)
+        })
+
+        app.post('/accessRequest', (req: Request, res: Response) => {
+            this.access_request_controller.insert(req, res)
+        })
+
+        app.get('/accessRequest/:id', (req: Request, res: Response) => {
+            this.access_request_controller.get(req, res)
+        })
+
+        app.put('/accessRequest/:id', (req: Request, res: Response) => {
+            this.access_request_controller.updatefromParam(req, res)
+        })
+
+        app.delete('/accessRequest/:id', (req: Request, res: Response) => {
+            this.access_request_controller.delete(req, res)
+        })
+
+        app.get('/getAllAccessRequest', (req: Request, res: Response) => {
+            this.access_request_controller.getAll(req, res)
         })
 
 
