@@ -7,7 +7,7 @@ const departmentSchema = new mongoose.Schema(
     departmentName: String,
     departmentDes: String,
     isEdit: String,
-    org: String,
+    createdByUserId: String,
     orgDate: String,
     orgTimeD: String,
   },

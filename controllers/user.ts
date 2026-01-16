@@ -59,38 +59,46 @@ export default class UsersCtrl extends BaseCtrl {
 
   getAll = async (req, res) => {
     try {
-      const obj = req.body;
-      const column = obj.sorting.column;
-      const order = obj.sorting.direction === 'asc' ? 1 : -1;
-      const pageSize = obj.paginator.pageSize;
-      const skip = (obj.paginator.page - 1) * pageSize;
+      const obj = req.body ?? {};
+      const sorting = obj.sorting ?? {};
+      const paginator = obj.paginator ?? {};
+      const filter = obj.filter ?? {};
+      const allowedColumns = new Set(['userId', 'fullName', 'email', 'createdAt']);
+      const column = allowedColumns.has(sorting.column) ? sorting.column : 'createdAt';
+      const order = sorting.direction === 'asc' ? 1 : -1;
+      const pageSize = Number(paginator.pageSize) > 0 ? Number(paginator.pageSize) : 10;
+      const page = Number(paginator.page) > 0 ? Number(paginator.page) : 1;
+      const skip = (page - 1) * pageSize;
+      const searchTerm = typeof obj.searchTerm === 'string' ? obj.searchTerm.trim() : '';
       let docs;
       let total;
-      if (obj.searchTerm) {
+      if (searchTerm) {
         let query =
-          {
-            $and: [
-              {
-                $or: [
-                  { projectName: new RegExp(obj.searchTerm, 'i') },
-                  { customerName: new RegExp(obj.searchTerm, 'i') },
-                  { attention: new RegExp(obj.searchTerm, 'i') },
-                ],
-              },
-              obj.filter,
-            ],
-          };
+        {
+          $and: [
+            {
+              $or: [
+                { userId: new RegExp(searchTerm, 'i') },
+                { fullName: new RegExp(searchTerm, 'i') },
+                { email: new RegExp(searchTerm, 'i') },
+              ],
+            },
+            filter,
+          ],
+        };
         docs = await this.model.find(query).sort({ [column]: order }).limit(pageSize).skip(skip);
         total = await this.model.find(query).countDocuments();
       } else {
-        docs = await this.model.find(obj.filter).sort({ [column]: order }).limit(pageSize).skip(skip);
-        total = await this.model.find(obj.filter).countDocuments();
+        docs = await this.model.find(filter).sort({ [column]: order }).limit(pageSize).skip(skip);
+        total = await this.model.find(filter).countDocuments();
       }
       return res.status(200).json({ items: docs, total: total });
     } catch (err) {
       return res.status(400).json({ error: err.message });
     }
   };
+
+
 
   createUser = async (req, res) => {
     try {

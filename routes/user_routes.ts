@@ -20,12 +20,17 @@ export class TestRoutes {
         app.post('/createUser', (req: Request, res: Response) => {
             this.user_controller.createUser(req, res);
         });
-        app.post('/login', (req: Request, res: Response) => {   
+        app.post('/login', (req: Request, res: Response) => {
             this.user_controller.login(req, res);
         });
         app.get('/user/:id', (req: Request, res: Response) => {
             this.user_controller.get(req, res);
         });
+
+        app.put('/user/:id', (req: Request, res: Response) => {
+            this.user_controller.updatefromParam(req, res)
+        })
+
         app.get('/getAllUser', (req: Request, res: Response) => {
             this.user_controller.getAll(req, res);
         });
@@ -50,6 +55,11 @@ export class TestRoutes {
         app.get('/getAllDepartment', (req: Request, res: Response) => {
             this.department_controller.getAll(req, res)
         })
+
+         app.get('/departmentNames', (req: Request, res: Response) => {
+            this.department_controller.listNames(req, res)
+        })
+     
 
         app.post('/accessType', (req: Request, res: Response) => {
             this.access_type_controller.insert(req, res)
