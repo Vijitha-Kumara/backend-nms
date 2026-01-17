@@ -26,7 +26,7 @@ const accessRequestSchema = new mongoose.Schema(
     notifyApprover: String,
     notifyUserOnapprove: String,
     notifyUseronExpire: String,
-    org: String,
+    createdBy: String,
     orgDate: String,
     orTime: String,
     createDate: String,

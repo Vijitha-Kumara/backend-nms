@@ -8,7 +8,7 @@ const staticRulesSchema = new mongoose.Schema(
     ruleCode: String,
     ruleType: String,
     isEdit: String,
-    org: String,
+    createdBy: String,
     orgDate: String,
     orgTime: String,
   },

@@ -1,5 +1,4 @@
 import * as mongoose from 'mongoose'
-
 const serverSchema = new mongoose.Schema(
   {
     id: String,
@@ -10,7 +9,7 @@ const serverSchema = new mongoose.Schema(
     serverToken: String,
     healthStatus: String,
     isEdit: String,
-    org: String,
+    createdBy: String,
     orgDate: String,
     orgTime: String,
   },
