@@ -14,6 +14,7 @@ export class TestRoutes {
     private access_request_controller: AccessRequestsCtrl = new AccessRequestsCtrl()
 
     public route(app: Application) {
+        // User APIs
         app.post('/user', (req: Request, res: Response) => {
             this.user_controller.insert(req, res);
         });
@@ -35,6 +36,7 @@ export class TestRoutes {
             this.user_controller.getAll(req, res);
         });
 
+        // Department APIs
 
         app.post('/department', (req: Request, res: Response) => {
             this.department_controller.insert(req, res)
@@ -60,7 +62,7 @@ export class TestRoutes {
             this.department_controller.listNames(req, res)
         })
      
-
+        // Access Type APIs
         app.post('/accessType', (req: Request, res: Response) => {
             this.access_type_controller.insert(req, res)
         })
@@ -81,6 +83,12 @@ export class TestRoutes {
             this.access_type_controller.getAll(req, res)
         })
 
+        app.get('/accessTypes', (req: Request, res: Response) => {
+            this.access_type_controller.accessTypes(req, res)
+        })
+
+
+        // Server APIs
         app.post('/server', (req: Request, res: Response) => {
             this.server_controller.insert(req, res)
         })
@@ -101,6 +109,7 @@ export class TestRoutes {
             this.server_controller.getAll(req, res)
         })
 
+        // Static Rules APIs
         app.post('/staticRules', (req: Request, res: Response) => {
             this.static_rules_controller.insert(req, res)
         })
@@ -120,9 +129,15 @@ export class TestRoutes {
         app.get('/getAllStaticRules', (req: Request, res: Response) => {
             this.static_rules_controller.getAll(req, res)
         })
+      
 
+        // Access Request APIs
         app.post('/accessRequest', (req: Request, res: Response) => {
             this.access_request_controller.insert(req, res)
+        })
+
+        app.get('/accessRequest/nextRef', (req: Request, res: Response) => {
+            this.access_request_controller.getNextRefNo(req, res)
         })
 
         app.get('/accessRequest/:id', (req: Request, res: Response) => {
