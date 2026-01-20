@@ -5,6 +5,7 @@ import AccessTypesCtrl from '../controllers/access_type'
 import ServersCtrl from '../controllers/server'
 import StaticRulesCtrl from '../controllers/static_rules'
 import AccessRequestsCtrl from '../controllers/access_request'
+import UserHistoryCtrl from '../controllers/user_history'
 import { authenticateToken, authorizeRoles } from '../middleware/auth'
 export class TestRoutes {
     private user_controller: UsersCtrl = new UsersCtrl();
@@ -13,6 +14,7 @@ export class TestRoutes {
     private server_controller: ServersCtrl = new ServersCtrl()
     private static_rules_controller: StaticRulesCtrl = new StaticRulesCtrl()
     private access_request_controller: AccessRequestsCtrl = new AccessRequestsCtrl()
+    private user_history_controller: UserHistoryCtrl = new UserHistoryCtrl()
 
     public route(app: Application) {
         const authGuard = authenticateToken
@@ -162,6 +164,32 @@ export class TestRoutes {
 
         app.get('/getAllAccessRequest', authGuard, adminOnly, (req: Request, res: Response) => {
             this.access_request_controller.getAll(req, res)
+        })
+
+        // User History APIs
+        app.post('/userHistory/login/:jwt', authGuard, adminOnly, (req: Request, res: Response) => {
+            this.user_history_controller.insert(req, res)
+        })
+
+        
+        app.put('/userHistory/logout/:jwt', authGuard, adminOnly, (req: Request, res: Response) => {
+            this.user_history_controller.updatefromParam(req, res)
+        })
+
+        app.get('/userHistory/:id', authGuard, adminOnly, (req: Request, res: Response) => {
+            this.user_history_controller.get(req, res)
+        })
+
+        app.put('/userHistory/:id', authGuard, adminOnly, (req: Request, res: Response) => {
+            this.user_history_controller.updatefromParam(req, res)
+        })
+
+        app.delete('/userHistory/:id', authGuard, adminOnly, (req: Request, res: Response) => {
+            this.user_history_controller.delete(req, res)
+        })
+
+        app.get('/getAllUserHistory', authGuard, adminOnly, (req: Request, res: Response) => {
+            this.user_history_controller.getAll(req, res)
         })
 
 
