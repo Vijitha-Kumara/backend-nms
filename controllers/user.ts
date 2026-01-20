@@ -2,9 +2,7 @@ import Users from '../models/user';
 import BaseCtrl from './base';
 import * as bcrypt from 'bcryptjs';
 import * as jwt from 'jsonwebtoken';
-import { v4 as uuidv4 } from 'uuid';
-
-const userId = uuidv4();
+import { v4 as uuid } from 'uuid';
 
 export default class UsersCtrl extends BaseCtrl {
   model = Users;
@@ -35,7 +33,7 @@ export default class UsersCtrl extends BaseCtrl {
 
       const accessToken = jwt.sign(
         {
-          userId: user._id,
+          id: user._id,
           role: user.role,
         },
         process.env.JWT_SECRET || 'secret_key',
@@ -63,7 +61,7 @@ export default class UsersCtrl extends BaseCtrl {
       const sorting = obj.sorting ?? {};
       const paginator = obj.paginator ?? {};
       const filter = obj.filter ?? {};
-      const allowedColumns = new Set(['userId', 'fullName', 'email', 'createdAt']);
+      const allowedColumns = new Set(['fullName', 'email', 'createdAt']);
       const column = allowedColumns.has(sorting.column) ? sorting.column : 'createdAt';
       const order = sorting.direction === 'asc' ? 1 : -1;
       const pageSize = Number(paginator.pageSize) > 0 ? Number(paginator.pageSize) : 10;
@@ -77,8 +75,7 @@ export default class UsersCtrl extends BaseCtrl {
         {
           $and: [
             {
-              $or: [
-                { userId: new RegExp(searchTerm, 'i') },
+              $or: [  
                 { fullName: new RegExp(searchTerm, 'i') },
                 { email: new RegExp(searchTerm, 'i') },
               ],
@@ -102,9 +99,10 @@ export default class UsersCtrl extends BaseCtrl {
 
   createUser = async (req, res) => {
     try {
-      const { userId, fullName, phoneNumber, email, password,ip,location,notification,createdBy } = req.body;
+      const {fullName, phoneNumber, email, password,ip,location,notification,createdBy } = req.body;
+      req.body.id = uuid();
 
-      if (!fullName || !email || !password || !userId || !phoneNumber) {
+      if (!fullName || !email || !password || !phoneNumber) {
         return res.status(400).json({
           message: 'Full name, email and password are required',
         });
@@ -116,12 +114,12 @@ export default class UsersCtrl extends BaseCtrl {
           message: 'User already exists',
         });
       }
-
+  
       const hashedPassword = await bcrypt.hash(password, 10);
 
       // 4️⃣ Create user
       const user = new this.model({
-        userId,
+        id: req.body.id,
         fullName,
         phoneNumber,
         email,
@@ -145,6 +143,28 @@ export default class UsersCtrl extends BaseCtrl {
       });
     } catch (err) {
       return res.status(500).json({ error: err.message });
+    }
+  };
+
+  updatefromBody = async (req, res) => {
+    try {
+      await this.model.findOneAndUpdate({ id: req.body.id }, req.body);
+      const safeBody = { ...req.body };
+      delete safeBody.password;
+      return res.status(200).json(safeBody);
+    } catch (err) {
+      return res.status(400).json({ error: err.message });
+    }
+  };
+
+  updatefromParam = async (req, res) => {
+    try {
+      await this.model.findOneAndUpdate({ id: req.params.id }, req.body);
+      const safeBody = { ...req.body };
+      delete safeBody.password;
+      return res.status(200).json(safeBody);
+    } catch (err) {
+      return res.status(400).json({ error: err.message });
     }
   };
 }

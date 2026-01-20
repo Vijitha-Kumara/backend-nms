@@ -32,6 +32,10 @@ export class TestRoutes {
             this.user_controller.get(req, res);
         });
 
+        app.get('/deleteUser/:id',authGuard,adminOnly,(req: Request, res: Response)=>{
+            this.user_controller.delete(req,res);
+        })
+
         app.put('/user/:id', authGuard, adminOnly, (req: Request, res: Response) => {
             this.user_controller.updatefromParam(req, res)
         })
