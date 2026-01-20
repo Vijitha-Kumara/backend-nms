@@ -1,12 +1,22 @@
 import * as mongoose from 'mongoose'
+import { v4 as uuidv4 } from 'uuid'
 
 const userSchema = new mongoose.Schema(
   {
-    userId: String,
+    id: String,
+    userId: {
+      type: String,
+      unique: true,
+      index: true,
+      default: () => uuidv4(),
+    },
     fullName: String,
     email: String,
     phoneNumber: String,
-    password: String,
+    password: {
+      type: String,
+      select: false,
+    },
     sex: String,
     department: String,
     ip: String,
